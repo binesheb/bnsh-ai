@@ -81,3 +81,14 @@ Documentation-only changes may proceed. Production, credentials, personal data, 
 | Date | Result |
 |---|---|
 | 2026-12-14 | Baseline created; project-specific status NOT ASSESSED pending evidence-based audit |
+
+
+## BNSH-QA-001 — Medium — clean-install CI test matrix fails during test collection
+- **Status:** OPEN — release quality gate blocked.
+- **Confidence:** High.
+- **Evidence:** GitHub Actions run [49353595584](https://github.com/binesheb/bnsh-ai/actions/runs/49353595584) failed the pytest step on all six OS/Python matrix jobs. Logs show `ModuleNotFoundError: No module named 'training'` while collecting `tests/test_adaptation.py`, `tests/test_continuous_learning.py` and `tests/test_training_config.py`. `pyproject.toml` package discovery includes only `bnsh*`; the CI workflow installs `.[dev]`, while the tests import `training.*`.
+- **Impact:** The repository's advertised cross-platform CI does not currently establish a passing test baseline. Training-related behavior is not validated in the clean CI environment.
+- **Mapping:** NIST SSDF PW.8; reproducible-build and automated-test quality gate.
+- **Remediation:** Decide whether `training` is a distributable package or repository-only tooling. If distributable, include it in package discovery and define its dependencies; if test-only, configure the test import path explicitly. Install the appropriate optional dependency group in CI. Avoid adding heavy ML dependencies to ordinary runtime installation unless required.
+- **Verification:** clean editable install on all six matrix combinations collects and passes the training tests; runtime install remains minimal; lock/dependency behavior is reproducible.
+- **Residual risk:** Training test coverage remains unexecuted in the failing CI runs.
