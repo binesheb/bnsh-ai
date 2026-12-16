@@ -151,3 +151,42 @@ Scope reviewed this cycle: recursive default-branch tree (GitHub response `trunc
 7. **P2:** add data-lineage, privacy/PII filtering, dataset license evidence and model-card release gates before real training data is accepted.
 
 **Verification boundary:** source/configuration review only. No tests, builds, scans, browser exploit tests, model downloads, training jobs or production deployments were executed. No application code, model weights, credentials or infrastructure were changed.
+
+
+## Audit reassessment — 2026-12-16 (scheduled cycle)
+
+Fresh inventory: 56 unique accessible repositories after deduplicating 55 general-list entries plus affiliation results (54 owner, 1 collaborator, 1 organization member). No archived or zero-size repositories were returned. This is an inventory result, not 56 deep assessments.
+
+### Additional finding
+
+#### BNSH-SEC-004 — Medium — model artifact download has no enforced size ceiling
+- **Status:** OPEN
+- **Confidence:** High
+- **Evidence:** `bnsh/model_catalog.py` defines `ModelArtifact.size_bytes` as optional metadata. `bnsh/installation.py`, `ModelInstaller._download_and_verify()`, streams response chunks into a temporary file until EOF without enforcing `size_bytes`, a configured maximum artifact size, or a cumulative byte limit.
+- **Impact/assets:** A malformed or compromised model catalog endpoint/artifact source can cause unbounded disk consumption during installation. The existing 60-second urllib timeout is not a total download-size or total-transfer-duration bound.
+- **Remediation:** Require a positive declared size and enforce an independently configured maximum; reject a conflicting Content-Length; count streamed bytes and abort before exceeding either limit; verify exact final size and SHA-256 before atomic promotion; ensure cleanup on every failure. Keep publisher signature/provenance verification (BNSH-SEC-003) as a separate authenticity control.
+- **Verification:** Unit tests cover missing/negative/oversized declared sizes, absent or misleading Content-Length, chunked/over-limit responses, truncated content, digest mismatch and successful exact-size installation; temporary files are removed on failure and existing installed artifacts remain intact.
+- **Mapping:** CWE-400, CWE-770; NIST SSDF PW.4/PW.8; SLSA artifact verification and supply-chain hardening practices.
+- **Residual risk:** A trusted publisher can still publish a large artifact within the approved cap; operational disk quotas and free-space checks remain necessary.
+
+### Reassessment of existing findings
+- **BNSH-SEC-001 — OPEN:** Re-fetched `control-center/backend/api.py`. POST model-install and chat handlers still lack caller authentication/authorization and do not validate request Origin/Host or a per-launch CSRF token. UI/API are loopback-bound in their startup code; loopback does not itself prevent browser-origin abuse.
+- **BNSH-SEC-002 — OPEN:** Re-fetched the API handler. `_body()` trusts Content-Length and reads without an application ceiling; installation starts a daemon thread per request and retains operation records in an unbounded process-global dictionary.
+- **BNSH-SEC-003 — OPEN:** Re-fetched `bnsh/model_catalog.py` and `bnsh/installation.py`. SHA-256 remains optional and is only checked when truthy. The committed model catalog has no installable artifacts, so no current model artifact download was exercised.
+- **BNSH-QA-001 — OPEN:** `pyproject.toml` still configures setuptools discovery as `include = ["bnsh*"]`, while training tests import `training.*`. No new CI run or test execution was performed in this cycle; prior failing run evidence remains the latest recorded evidence in this roadmap.
+
+### Requirements and implementation consistency
+- Re-fetched README, PRD, architecture, SECURITY policy, data-governance and autonomy documentation. The project remains pre-alpha and explicitly states that no official ARIV checkpoint has been released.
+- Re-fetched CI, bootstrap scripts, package metadata, runtime, model catalog/installer, Control Center API and static server, training entry points, dataset schema and adaptation teacher/generator. No production crawler, complete training executor or automatic production checkpoint promotion was observed in the inspected modules; this matches the documented manual promotion boundary.
+- Existing `docs/roadmap.md` remains a secondary/legacy roadmap; this document remains canonical. No duplicate roadmap was created.
+
+### Priority gates
+1. **P0:** close BNSH-SEC-001 before exposing Control Center to untrusted browsing contexts.
+2. **P1:** bound request bodies, worker concurrency and operation retention (BNSH-SEC-002).
+3. **P1:** require signed/authenticated model manifests and mandatory artifact digests (BNSH-SEC-003).
+4. **P1:** enforce artifact size ceilings and exact-size verification (BNSH-SEC-004) before publishing installable artifacts.
+5. **P1:** resolve BNSH-QA-001 with a passing clean six-job CI matrix.
+6. **P1/P2:** add SCA, secret and license scanning, SBOM and signed build provenance; pin bootstrap to an authenticated release with rollback.
+7. **P2:** add dataset PII/consent/license evidence, provenance, poisoning review and model-card/evaluation gates before accepting real training corpora.
+
+**Verification boundary:** repository tree was retrieved recursively with `truncated=false`; selected source/configuration and documentation were fetched directly. This was a targeted source review, not line-by-line review of every file. No build, test, scan, browser exploit test, model download, training job or production deployment was executed. No code, model weights, credentials or infrastructure were modified. No finding is VERIFIED.
