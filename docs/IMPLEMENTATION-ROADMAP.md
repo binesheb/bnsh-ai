@@ -212,3 +212,8 @@ Define health checks, structured logs, metrics, error/latency or device-health s
 ### Security and release gates
 
 Use NIST SSDF SP 800-218 v1.1 as the SDLC baseline. For web/API components, select and document a proportionate OWASP ASVS 5.0.0 verification level and map applicable versioned requirements; classify weaknesses with CWE and use OWASP Top 10/Cheat Sheets. For other project types, use relevant CIS and platform/vendor hardening guidance. Review least-privilege CI, protected reviews, reproducible builds, unit/integration tests, SAST, SCA, secret scanning, license review, IaC/container scanning where applicable, SBOM, signed/provenanced artifacts where feasible, deployment/rollback and backup-restore evidence for stateful systems. Apply SLSA v1.2 and OpenSSF Scorecard practices proportionately. A checklist is not certification. Status remains NOT ASSESSED until test output, evidence reference, reviewer and date are recorded.
+
+
+### Lifecycle script review — 2026-12-25
+
+BNSH-BOOT-001 (medium, FIXED—UNVERIFIED): align Linux Python gate with pyproject 3.11–3.13, resolve relative virtualenv path before changing working directory, require clean main and expected origin for Windows bootstrap updates. BNSH-SEC-004 existing artifact preservation subcontrol (FIXED—UNVERIFIED): failed checksum must leave known-good destination intact; removed destination unlink and added regression. Existing size bound, authenticity and multi-artifact transaction gates remain OPEN. Acceptance: supported/unsupported runtimes and clean/dirty branch behavior on both platforms; failed download preserves bytes, temporary file cleaned. CI pending; no physical platform run or release. Reviewer: ChatGPT, 2026-12-25.

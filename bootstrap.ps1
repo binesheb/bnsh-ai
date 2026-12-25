@@ -64,11 +64,15 @@ New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
 if (Test-Path $RepoRoot) {
   if (-not (Test-Path (Join-Path $RepoRoot ".git"))) { Fail "Existing installation directory is not a Git checkout: $RepoRoot" }
   Step "Updating BNSH source"
-  git -C $RepoRoot pull --ff-only
+  if ((git -C $RepoRoot branch --show-current) -ne "main") { Fail "Switch to main before updating." }
+  $origin = git -C $RepoRoot remote get-url origin
+  if ($origin -notin @($Repo, "git@github.com:binesheb/bnsh-ai.git", "ssh://git@github.com/binesheb/bnsh-ai.git")) { Fail "Unexpected origin; refusing update." }
+  if (git -C $RepoRoot status --porcelain) { Fail "Local edits detected; resolve them before updating." }
+  git -C $RepoRoot pull --ff-only origin main
   if ($LASTEXITCODE -ne 0) { Fail "Could not update the existing BNSH checkout with a fast-forward pull." }
 } else {
   Step "Downloading BNSH source"
-  git clone $Repo $RepoRoot
+  git clone --branch main $Repo $RepoRoot
   if ($LASTEXITCODE -ne 0) { Fail "Could not clone the BNSH repository." }
 }
 

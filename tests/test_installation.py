@@ -67,3 +67,18 @@ def test_bad_checksum_does_not_leave_weight_file(tmp_path):
     else:
         raise AssertionError("checksum failure should raise")
     assert not (tmp_path / "models" / "test-model" / "weights.bin").exists()
+
+
+def test_bad_checksum_preserves_existing_artifact(tmp_path):
+    artifact = tmp_path / "candidate.bin"
+    artifact.write_bytes(b"candidate")
+    installed = tmp_path / "weights.bin"
+    installed.write_bytes(b"known-good")
+    try:
+        ModelInstaller._download_and_verify(artifact.as_uri(), installed, "0" * 64)
+    except ValueError as exc:
+        assert "SHA-256" in str(exc)
+    else:
+        raise AssertionError("checksum mismatch should fail")
+    assert installed.read_bytes() == b"known-good"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["candidate.bin", "weights.bin"]

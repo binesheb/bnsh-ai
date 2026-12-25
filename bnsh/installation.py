@@ -91,8 +91,5 @@ class ModelInstaller:
             if expected_sha256 and digest.hexdigest().lower() != expected_sha256.lower():
                 raise ValueError(f"SHA-256 verification failed for {destination.name}.")
             temp.replace(destination)
-        except Exception:
-            destination.unlink(missing_ok=True)
-            raise
         finally:
             temp.unlink(missing_ok=True)
