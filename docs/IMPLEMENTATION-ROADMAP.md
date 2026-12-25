@@ -217,3 +217,5 @@ Use NIST SSDF SP 800-218 v1.1 as the SDLC baseline. For web/API components, sele
 ### Lifecycle script review — 2026-12-25
 
 BNSH-BOOT-001 (medium, FIXED—UNVERIFIED): align Linux Python gate with pyproject 3.11–3.13, resolve relative virtualenv path before changing working directory, require clean main and expected origin for Windows bootstrap updates. BNSH-SEC-004 existing artifact preservation subcontrol (FIXED—UNVERIFIED): failed checksum must leave known-good destination intact; removed destination unlink and added regression. Existing size bound, authenticity and multi-artifact transaction gates remain OPEN. Acceptance: supported/unsupported runtimes and clean/dirty branch behavior on both platforms; failed download preserves bytes, temporary file cleaned. CI pending; no physical platform run or release. Reviewer: ChatGPT, 2026-12-25.
+
+BNSH-BOOT-001 verification update: CI #143 all six jobs failed in collection of existing training tests (`ModuleNotFoundError: training`); repository root added to pytest discovery path without changing distributed package contents. Recheck exact follow-up CI. Existing artifact regression did not run in #143.
