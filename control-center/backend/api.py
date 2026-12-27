@@ -68,6 +68,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _body(self) -> dict:
         length = int(self.headers.get("Content-Length", "0"))
+        if not 0 <= length <= 1024 * 1024:
+            raise ValueError("Request body must be between 0 and 1 MiB.")
         return json.loads(self.rfile.read(length) or b"{}")
 
     def do_OPTIONS(self):
