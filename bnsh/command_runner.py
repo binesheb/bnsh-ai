@@ -31,3 +31,41 @@ def diagnostic_argv(name: str) -> tuple[str, ...]:
             "-Command", "$PSVersionTable.PSVersion.ToString()",
         )
     raise ValueError("Unsupported diagnostic")
+
+
+def run_diagnostic(
+    name: str, *, cwd: Path, approved: bool = False
+) -> dict[str, str | int | bool | None]:
+    """Run a fixed diagnostic only after the local operator authorizes it."""
+    import subprocess
+
+    if approved is not True:
+        raise PermissionError("Diagnostic execution requires approval")
+    argv = diagnostic_argv(name)
+    directory = cwd.resolve(strict=True)
+    if not directory.is_dir():
+        raise ValueError("Working directory must be a directory")
+    env = {
+        key: os.environ[key] for key in (
+            "SystemRoot", "WINDIR", "TEMP", "TMP", "HOME", "USERPROFILE",
+            "LANG", "LC_ALL", "LC_CTYPE",
+        ) if key in os.environ
+    }
+    env["POWERSHELL_TELEMETRY_OPTOUT"] = "1"
+
+    def limited(value: bytes | None) -> str:
+        return (value or b"")[:4096].decode("utf-8", errors="replace")
+
+    try:
+        result = subprocess.run(
+            argv, cwd=directory, env=env, stdin=subprocess.DEVNULL,
+            capture_output=True, shell=False, check=False, timeout=10,
+        )
+        return {"stdout": limited(result.stdout), "stderr": limited(result.stderr),
+                "exit_code": result.returncode, "timed_out": False}
+    except subprocess.TimeoutExpired as exc:
+        return {"stdout": limited(exc.stdout), "stderr": limited(exc.stderr),
+                "exit_code": None, "timed_out": True}
+    except OSError:
+        return {"stdout": "", "stderr": "Unable to start diagnostic",
+                "exit_code": None, "timed_out": False}
