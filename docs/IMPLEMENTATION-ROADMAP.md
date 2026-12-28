@@ -69,6 +69,7 @@ Statuses: **NOT ASSESSED, OPEN, PLANNED, IN PROGRESS, BLOCKED, FIXED—UNVERIFIE
 | SEC-001 | Threat model and applicable security review | High | NOT ASSESSED | Threat model and mapped tests |
 | QA-001 | Automated quality/security gates | High | NOT ASSESSED | Passing CI reports |
 | OPS-001 | Deployment, rollback and recovery validation | High | NOT ASSESSED | Rehearsal or justified N/A |
+| BNSH-CLI-001 | Local CLI/PowerShell command interaction: expose structured, explicitly authorized invocations through a scoped command runner; return bounded stdout, stderr, exit code and timeout status to ARIV, with operator-selected working directory and audit record. Default deny unknown commands, elevated access, secret access and destructive operations; never execute model-generated shell text automatically. | High | PLANNED | Windows PowerShell/pwsh and POSIX test fixtures: output/error/exit, timeout, working directory, rejected unapproved or out-of-scope commands, no secret leakage. |
 
 For each finding include severity, confidence, exact path/line, evidence, impact, standard mapping, remediation, verification, dependency, known owner and residual risk.
 
