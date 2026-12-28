@@ -75,9 +75,9 @@ The runtime provides a stable interface between applications and models:
 ```python
 from bnsh import BNSHRuntime
 
-ai = BNSHRuntime(model="BNSH")
+ai = BNSHRuntime(model="development")
 
-# configured inference backend
+# Development mock only; not a trained ARIV model.
 response = ai.chat("Hello")
 ```
 
@@ -85,8 +85,8 @@ The CLI is part of the BNSH ecosystem:
 
 ```bash
 bnsh model list
-bnsh model info BNSH
-bnsh chat --model BNSH "Hello"
+bnsh model info ariv-1b
+bnsh chat "Hello"  # development mock only
 ```
 
 ## Learning from existing models
