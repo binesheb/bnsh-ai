@@ -50,7 +50,40 @@ def main() -> None:
     info = model_sub.add_parser("info")
     info.add_argument("model_id")
 
+    diagnostic = sub.add_parser("diagnostic", help="Run an approved local diagnostic")
+    diagnostic.add_argument("name", choices=("python-version", "powershell-version"))
+    diagnostic.add_argument("--cwd", type=Path, default=Path.cwd())
+
     args = parser.parse_args()
+
+    if args.command == "diagnostic":
+        import json
+        from .command_runner import diagnostic_argv, run_diagnostic
+
+        try:
+            directory = args.cwd.resolve(strict=True)
+            if not directory.is_dir():
+                raise ValueError("Working directory must be a directory")
+            argv = diagnostic_argv(args.name)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        if not sys.stdin.isatty():
+            raise SystemExit("Interactive operator approval is required")
+        print(json.dumps({"argv": argv, "cwd": str(directory)}, indent=2))
+        try:
+            decision = input("Type APPROVE to execute this diagnostic: ")
+        except (EOFError, KeyboardInterrupt):
+            decision = ""
+        if decision.strip() != "APPROVE":
+            raise SystemExit("Cancelled; no command executed")
+        try:
+            if diagnostic_argv(args.name) != argv:
+                raise SystemExit("Command changed; approval is no longer valid")
+            result = run_diagnostic(args.name, cwd=directory, approved=True)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2))
+        raise SystemExit(0 if result["exit_code"] == 0 and not result["timed_out"] else 1)
 
     if args.command == "control":
         open_control_center()
