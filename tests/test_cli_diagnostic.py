@@ -49,6 +49,18 @@ class DiagnosticCLITests(unittest.TestCase):
         self.assertFalse(result["timed_out"])
 
 
+    def test_runner_denies_unapproved_and_unsupported_commands(self):
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as cwd, patch("subprocess.run") as run:
+            with self.assertRaises(PermissionError):
+                command_runner.run_diagnostic("python-version", cwd=Path(cwd))
+            with self.assertRaises(ValueError):
+                command_runner.run_diagnostic(
+                    "unsupported; echo injected", cwd=Path(cwd), approved=True
+                )
+            run.assert_not_called()
+
     @unittest.skipUnless(sys.platform == "win32", "Windows PowerShell verification")
     def test_approved_powershell_executes_on_windows(self):
         from pathlib import Path
