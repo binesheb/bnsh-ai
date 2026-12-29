@@ -1,0 +1,49 @@
+"""Regression tests for the interactive diagnostic approval boundary."""
+
+import io
+import json
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
+
+from bnsh import cli, command_runner
+
+
+class DiagnosticCLITests(unittest.TestCase):
+    def invoke(self, decision: str, interactive: bool = True):
+        with tempfile.TemporaryDirectory() as cwd:
+            stdin = io.StringIO()
+            stdout = io.StringIO()
+            argv = ["bnsh", "diagnostic", "python-version", "--cwd", cwd]
+            with (
+                patch.object(sys, "argv", argv),
+                patch.object(sys, "stdin", stdin),
+                patch.object(stdin, "isatty", return_value=interactive),
+                patch("builtins.input", return_value=decision),
+                patch.object(command_runner, "run_diagnostic", wraps=command_runner.run_diagnostic) as run,
+                redirect_stdout(stdout),
+            ):
+                with self.assertRaises(SystemExit) as caught:
+                    cli.main()
+                return caught.exception.code, stdout.getvalue(), run.call_count
+
+    def test_reject_does_not_execute(self):
+        code, _, calls = self.invoke("REJECT")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(calls, 0)
+
+    def test_noninteractive_input_does_not_execute(self):
+        code, _, calls = self.invoke("APPROVE", interactive=False)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(calls, 0)
+
+    def test_approved_python_returns_json(self):
+        code, output, calls = self.invoke("APPROVE")
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, 1)
+        result = json.loads(output[output.index("\n{", 1) + 1:])
+        self.assertEqual(result["exit_code"], 0)
+        self.assertIn("Python", result["stdout"])
+        self.assertFalse(result["timed_out"])
