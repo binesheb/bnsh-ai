@@ -207,6 +207,10 @@ Model manager requirements:
 - model cache
 - future remote model catalog
 
+### Local command interaction (BNSH-CLI-001)
+
+BNSH AI must support explicitly approved local CLI and PowerShell diagnostics with a selected working directory, bounded stdout/stderr, exit code and timeout status. The initial implementation exposes `bnsh diagnostic python-version|powershell-version [--cwd PATH]`, previews the fixed command, requires interactive approval, runs without a shell wrapper and excludes unknown commands. The PowerShell diagnostic and approval boundary were verified on hosted Windows and Ubuntu CI ([run 52480303413](https://github.com/binesheb/bnsh-ai/actions/runs/52480303413), 2026-12-29). General command execution, ARIV integration, persistent audit records and owner-device qualification remain separate approval gates; no automatic model-generated commands are permitted.
+
 ## 8. ARIV training pipeline
 
 ```
