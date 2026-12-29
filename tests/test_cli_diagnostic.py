@@ -47,3 +47,16 @@ class DiagnosticCLITests(unittest.TestCase):
         self.assertEqual(result["exit_code"], 0)
         self.assertIn("Python", result["stdout"])
         self.assertFalse(result["timed_out"])
+
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows PowerShell verification")
+    def test_approved_powershell_executes_on_windows(self):
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as cwd:
+            result = command_runner.run_diagnostic(
+                "powershell-version", cwd=Path(cwd), approved=True
+            )
+        self.assertEqual(result["exit_code"], 0, result["stderr"])
+        self.assertFalse(result["timed_out"])
+        self.assertRegex(result["stdout"].strip(), r"^\d+\.\d+")
