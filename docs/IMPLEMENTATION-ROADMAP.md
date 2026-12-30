@@ -237,3 +237,5 @@ BNSH-QA-002 — main code `cff38c7ac950cc11d1425ae2a4d6e93c46ee2c2f`, [CI 521458
 - BNSH-PC-003: PROPOSED — isolate approved coding/verification tasks and retain evidence without access to user data or credentials.
 - BNSH-PC-004: PROPOSED — verified, approval-gated main-only publication and CI/rollback; no production deployment. See [PC bridge](pc-bridge.md) for limitations and acceptance.
 
+
+- BNSH-PC-001 source verification: [CI run 52730959920](https://github.com/binesheb/bnsh-ai/actions/runs/52730959920) completed successfully at exact implementation commit `689d88d6b6e340da6e762c261e0c0576e5a308ee`: all six Ubuntu/Windows Python 3.11–3.13 jobs passed. Pairing issue [#3](https://github.com/binesheb/bnsh-ai/issues/3) awaits owner approval and physical-machine enrollment. The PowerShell installer/task has not been executed on the owner's Windows device; general coding tasks remain intentionally unavailable.
