@@ -161,3 +161,8 @@ See [SECURITY.md](SECURITY.md).
 ## License
 
 See [LICENSE](LICENSE).
+
+## Owner PC–GitHub pairing (pilot)
+
+The approval-gated Windows pairing worker supports a synthetic outbound round trip and a local canonical-document existence check, with no remote shell or unattended repository writes. See [PC bridge setup](docs/pc-bridge.md). Physical-device pairing and broader autonomous coding remain separate acceptance gates.
+

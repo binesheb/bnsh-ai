@@ -713,3 +713,9 @@ The deployment baseline now requires:
 A production ARIV release is a separate artifact milestone. The stack must not represent a planned ARIV checkpoint as downloadable or production-ready until a model artifact, model card, license, checksum, compatibility metadata, evaluation results, and supported inference backend have been published.
 
 The runtime remains backend-agnostic so ARIV can later ship through GGUF/llama.cpp, Transformers, vLLM, or a BNSH-native inference engine without redesigning the Control Center.
+
+
+## 24. Owner PC–GitHub execution bridge (BNSH-PC-001)
+
+BNSH.ai must coordinate GitHub work with the owner's PC using an outbound, approval-gated queue. The initial pilot supports only a synthetic round trip and a fixed local document-existence check. Jobs are bound to an exact content digest, owner account and latest matching APPROVE/REJECT/HOLD decision. No inbound port, arbitrary remote command, raw file transfer, credential disclosure, deployment or automatic worker update is permitted. The public pairing issue must contain synthetic data only. The Windows task runs as the regular signed-in user; owner-device validation is mandatory. BNSH-PC-002 through 004 require a private queue, separate scoped identity, isolated coding/test execution and gated main-branch publication. See [PC bridge](pc-bridge.md).
+
