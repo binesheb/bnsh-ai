@@ -233,9 +233,17 @@ BNSH-QA-002 — main code `cff38c7ac950cc11d1425ae2a4d6e93c46ee2c2f`, [CI 521458
 ### PC–GitHub bridge pilot — 2026-12-30
 
 - BNSH-PC-001: IMPLEMENTED — synthetic authorization and round-trip unit tests: 9 passed on Python 3.12/Linux. Adds fixed outbound polling, content-bound owner decisions, rejection/hold/replay checks, public-safe results, low-privilege Windows task installer, stop marker and documented rollback. Windows task registration, live CLI authentication, physical PC round trip and exact-commit CI are pending; no deployment or general command capability is claimed.
-- BNSH-PC-002: PROPOSED — private task queue, separate least-privilege identity, protected approval/audit record, leasing/identity/revocation and recovery.
+- BNSH-PC-002: HOLD — private task queue, separate least-privilege identity, protected approval/audit record, leasing/identity/revocation and recovery.
 - BNSH-PC-003: PROPOSED — isolate approved coding/verification tasks and retain evidence without access to user data or credentials.
 - BNSH-PC-004: PROPOSED — verified, approval-gated main-only publication and CI/rollback; no production deployment. See [PC bridge](pc-bridge.md) for limitations and acceptance.
 
 
 - BNSH-PC-001 source verification: [CI run 52730959920](https://github.com/binesheb/bnsh-ai/actions/runs/52730959920) completed successfully at exact implementation commit `689d88d6b6e340da6e762c261e0c0576e5a308ee`: all six Ubuntu/Windows Python 3.11–3.13 jobs passed. Pairing issue [#3](https://github.com/binesheb/bnsh-ai/issues/3) awaits owner approval and physical-machine enrollment. The PowerShell installer/task has not been executed on the owner's Windows device; general coding tasks remain intentionally unavailable.
+
+
+
+### BNSH-PC-002A — functional proof, 2026-12-30
+
+- BNSH-PC-001: pairing protocol round-trip evidence received in [issue #3](https://github.com/binesheb/bnsh-ai/issues/3); not an independently authenticated physical-device identity.
+- BNSH-PC-002: HOLD by owner; no private queue or security platform implementation.
+- BNSH-PC-002A: APPROVED / IMPLEMENTED, physical verification pending. Fixed public repo + immutable pre-change baseline, commit-bound approval, temporary checkout/venv, existing pytest suite, bounded public result, explicit RunOnce mode without replacing the scheduled worker. Local regression: 14 bridge tests passed, Python 3.12/Linux. Hosted Windows smoke and six-job CI pending. Physical PC must run the pinned, reviewed bridge once and return a matching result. No general commands or production deployment.

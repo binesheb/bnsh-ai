@@ -3,7 +3,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)]
-    [ValidateRange(1,2147483647)][int]$Issue
+    [ValidateRange(1,2147483647)][int]$Issue,
+    [switch]$RunOnce
 )
 $ErrorActionPreference = 'Stop'
 $checkout = Split-Path $PSScriptRoot -Parent
@@ -30,6 +31,21 @@ if (-not $python -and (Get-Command py.exe -ErrorAction SilentlyContinue)) {
 if (-not $python) { throw 'Install Python 3.11–3.13 or run the BNSH bootstrap first.' }
 & $python -I -c "import sys; assert (3,11) <= sys.version_info[:2] < (3,14)"
 if ($LASTEXITCODE -ne 0) { throw 'Unsupported Python version.' }
+
+# Explicit one-time POC: preserve the installed worker and scheduled task.
+if ($RunOnce) {
+    if (Test-Path -LiteralPath (Join-Path $state 'STOP')) { throw 'Bridge is stopped.' }
+    $onceState = Join-Path $state 'poc'
+    & $python -I $source --issue $Issue --gh $gh --checkout $checkout --state $onceState --allow-test
+    if ($LASTEXITCODE -ne 0) { throw 'One-time bridge poll failed. Inspect the local POC status file.' }
+    $once = Get-Content -Raw -LiteralPath (Join-Path $onceState 'status.json') | ConvertFrom-Json
+    Write-Host "BNSH PC bridge POC: $($once.status)"
+    if ($once.status -notin @('completed','reported')) {
+        throw 'The test result was not posted; inspect the GitHub issue approval and local status.'
+    }
+    Write-Host "Review the bounded result: https://github.com/binesheb/bnsh-ai/issues/$Issue"
+    return
+}
 
 # The worker verifies the locally stored GitHub CLI login without changing the shell environment.
 if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) {
@@ -66,3 +82,4 @@ Write-Host "BNSH GitHub Bridge registered for the current signed-in Windows user
 Write-Host "Polls every five minutes while this user is signed in and the PC is awake."
 Write-Host "GitHub: https://github.com/binesheb/bnsh-ai/issues/$Issue"
 Write-Host "Status: $(Join-Path $state 'status.json')"
+

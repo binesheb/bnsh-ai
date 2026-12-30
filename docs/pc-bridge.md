@@ -14,8 +14,9 @@ autonomous coding engine or remote-control service.
 - The worker polls just that issue, using the locally authenticated GitHub CLI.
   It verifies the repository owner's numeric GitHub ID, issue author, open
   state, exact schema, and operation allowlist. No issue text becomes a command
-  or an executable path. The only supported operations are `ping` and
-  `check-docs` (a local existence check for canonical documents).
+  or an executable path. The pairing operations are `ping` and
+  `check-docs` (a local existence check for canonical documents). The separate,
+  explicitly enabled `test-repo` POC is documented below.
 - The issue body is raw JSON with exactly these fields:
 
   ```json
@@ -103,7 +104,7 @@ round trip must be validated on the enrolled machine before claiming pairing.
 
 Next approval gates:
 
-1. BNSH-PC-002: private queue and separate least-privilege worker identity,
+1. BNSH-PC-002 (HOLD): private queue and separate least-privilege worker identity,
    durable job state/leases, protected approval record, device enrollment,
    encrypted audit history, replay/revocation and offline recovery.
 2. BNSH-PC-003: isolated development workspace per approved job, verified
@@ -114,3 +115,48 @@ Next approval gates:
    rollback. Production deployment, credentials, security policy changes and
    releases require their own approvals. No public self-hosted Actions runner
    on the personal PC.
+
+
+
+## Functional proof: BNSH-PC-002A (approved, before hardening)
+
+BNSH-PC-002 is on hold. The one-time `test-repo` job fetches only the public
+`binesheb/bnsh-ai` repository at the reviewed pre-change commit
+`63fcc9afe50e1dc181c377c4a7dfc55bcbeca719`. Its raw JSON body must contain
+exactly schema, job_id, operation and commit; the commit is included in the
+owner approval digest. Other SHAs, repositories, commands and paths are rejected.
+
+Use a fresh dedicated issue, preserving the original pairing evidence in #3.
+The existing decision and result format is unchanged. On the actual Windows
+PC (preferably Skydive), clone the reviewed bridge revision into a separate
+directory, check out the exact bridge commit, inspect the changed script,
+and run from a normal PowerShell session:
+
+```powershell
+.\tools\install-pc-bridge.ps1 -Issue <POC_ISSUE_NUMBER> -RunOnce
+```
+
+The explicit RunOnce option preserves the installed scheduler/worker and
+respects its STOP marker. No existing personal checkout is modified. The
+worker authenticates via existing gh login, checks exact owner approval twice,
+fetches the pinned commit into a temporary directory, checks HEAD, creates
+a separate Python virtual environment, installs only pytest and its
+dependencies from PyPI, and executes the existing full test suite. Temporary
+workspace/config and a reduced child environment avoid inheriting CLI tokens
+and normal user configuration. This is workspace/dependency isolation, not a
+host-level sandbox: only the reviewed baseline is authorized. No general
+command execution or production deployment is enabled. Routine four-minute
+scheduled polling cannot execute this long-running POC.
+
+The result comment contains only PASS/FAIL, platform class, commit SHA,
+stage, exit code, and passed/failed/error/skipped counts (or categorical
+failure). No raw output, local path or machine name is posted. Each subprocess
+has a timeout. A failed result requires a fresh job ID and approval for a retry.
+The result is not cryptographic proof of a specific physical machine; verify
+it was initiated on Skydive. Hosted Windows CI is separate evidence and must
+not be treated as physical-PC execution. Until a matching actual-PC result
+exists, BNSH-PC-002A remains physically unverified.
+
+Existing public queue caveat remains: no proprietary content. The paused
+private queue/worker separation milestone can resume only after the
+functional proof and further approval.

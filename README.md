@@ -166,3 +166,9 @@ See [LICENSE](LICENSE).
 
 The approval-gated Windows pairing worker supports a synthetic outbound round trip and a local canonical-document existence check, with no remote shell or unattended repository writes. See [PC bridge setup](docs/pc-bridge.md). Physical-device pairing and broader autonomous coding remain separate acceptance gates.
 
+
+
+BNSH-PC-002A adds an explicit one-time proof of concept for testing the
+reviewed public repository baseline in a temporary checkout and virtual
+environment. The existing approval gate remains; actual PC verification
+is separate from hosted CI. BNSH-PC-002 is on hold.

@@ -719,3 +719,19 @@ The runtime remains backend-agnostic so ARIV can later ship through GGUF/llama.c
 
 BNSH.ai must coordinate GitHub work with the owner's PC using an outbound, approval-gated queue. The initial pilot supports only a synthetic round trip and a fixed local document-existence check. Jobs are bound to an exact content digest, owner account and latest matching APPROVE/REJECT/HOLD decision. No inbound port, arbitrary remote command, raw file transfer, credential disclosure, deployment or automatic worker update is permitted. The public pairing issue must contain synthetic data only. The Windows task runs as the regular signed-in user; owner-device validation is mandatory. BNSH-PC-002 through 004 require a private queue, separate scoped identity, isolated coding/test execution and gated main-branch publication. See [PC bridge](pc-bridge.md).
 
+
+
+
+## 25. Functional PC test proof (BNSH-PC-002A)
+
+BNSH-PC-002 is HOLD. Before building the private task queue, prove the current
+bridge can execute a useful, owner-approved development task. Support only
+a fixed public bnsh-ai checkout at
+`63fcc9afe50e1dc181c377c4a7dfc55bcbeca719`, a temporary checkout and venv,
+and the existing pytest suite. Bind the commit to the approval digest, reject
+unrecognized operations, verify HEAD, enforce subprocess timeouts and publish
+only bounded counts/outcome to the dedicated GitHub issue. Preserve BNSH-PC-001
+and its scheduled task via explicit one-time activation. The proof requires
+a matching result from the actual Windows PC; hosted CI alone is insufficient.
+No general remote execution, code publication, production deployment, or
+new infrastructure is permitted. See [PC bridge](pc-bridge.md).

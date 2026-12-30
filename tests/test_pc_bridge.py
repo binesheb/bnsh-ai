@@ -3,6 +3,8 @@ import importlib.util
 import json
 import tempfile
 import unittest
+import subprocess
+from unittest.mock import patch
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location("pc_bridge", Path(__file__).parents[1] / "tools" / "pc_bridge.py")
@@ -99,5 +101,76 @@ class PairingTests(unittest.TestCase):
             self.assertNotIn("SENSITIVE", result)
 
 
+class TestRepoPOC(unittest.TestCase):
+    job = {**JOB, "operation": "test-repo", "commit": bridge.TEST_COMMIT}
+
+    def test_pinned_commit_only(self):
+        self.assertEqual(bridge.parse_job(issue(self.job)), self.job)
+        for changed in ({**self.job, "commit": "0" * 40},
+                        {**self.job, "repo": "another/repo"},
+                        {**self.job, "command": "anything"},
+                        {**self.job, "commit": "--help"}):
+            self.assertIsNone(bridge.parse_job(issue(changed)))
+        self.assertIsNone(bridge.parse_job(issue({**JOB, "operation": "test-repo"})))
+
+    def test_decision_gate_and_report(self):
+        token = bridge.decision_token(self.job)
+        with patch.object(bridge, "run_repo_tests", return_value="PASS: bounded test evidence") as run:
+            for comments in ([], [comment("APPROVE " + token, author=999)],
+                             [comment("APPROVE " + token), comment("HOLD " + token, id=2)]):
+                client = FakeGitHub(comments)
+                with patch.object(client, "snapshot", return_value=(issue(self.job), comments)):
+                    self.assertNotEqual(bridge.poll(client, 1, Path("."), allow_test=True), "reported")
+            run.assert_not_called()
+            comments = [comment("APPROVE " + token)]
+            client = FakeGitHub(comments)
+            with patch.object(client, "snapshot", return_value=(issue(self.job), comments)):
+                self.assertEqual(bridge.poll(client, 1, Path(".")), "test-mode-required")
+                run.assert_not_called()
+                self.assertEqual(bridge.poll(client, 1, Path("."), allow_test=True), "reported")
+            self.assertEqual(client.posts, [bridge.result_prefix(self.job) + "\nPASS: bounded test evidence"])
+            run.assert_called_once_with(self.job)
+
+    def test_fixed_pipeline_and_bounded_output(self):
+        calls = []
+        roots = []
+        def fake_run(argv, cwd, env, timeout, capture=False):
+            calls.append(argv)
+            roots.append(Path(env["HOME"]).parent)
+            self.assertNotIn("GH_TOKEN", env)
+            self.assertNotIn("GITHUB_TOKEN", env)
+            if "rev-parse" in argv:
+                return subprocess.CompletedProcess(argv, 0, stdout=bridge.TEST_COMMIT.encode())
+            if "pytest" in argv:
+                report = Path(next(a.split("=", 1)[1] for a in argv if a.startswith("--junitxml=")))
+                report.write_text('<testsuites><testsuite tests="3" failures="0" errors="0" skipped="1">'
+                                  '<testcase name="private filename"/></testsuite></testsuites>')
+            return subprocess.CompletedProcess(argv, 0)
+        with patch.object(bridge.shutil, "which", return_value="git"), patch.object(bridge, "_run", side_effect=fake_run):
+            result = bridge.run_repo_tests(self.job)
+        self.assertTrue(result.startswith("PASS:"))
+        self.assertIn("passed=2 failed=0 errors=0 skipped=1", result)
+        self.assertNotIn("private filename", result)
+        self.assertTrue(any(bridge.TEST_URL in argv and bridge.TEST_COMMIT in argv for argv in calls))
+        self.assertEqual(len(calls), 7)
+        self.assertFalse(roots[0].exists())
+
+    def test_wrong_checkout_prevents_tests(self):
+        with patch.object(bridge.shutil, "which", return_value="git"), patch.object(bridge, "_run") as run:
+            run.side_effect = [subprocess.CompletedProcess([], 0)] * 3 + [
+                subprocess.CompletedProcess([], 0, stdout=b"wrong")]
+            result = bridge.run_repo_tests(self.job)
+        self.assertIn("stage=verify-commit", result)
+        self.assertEqual(run.call_count, 4)
+
+    def test_timeout_reports_stage(self):
+        with patch.object(bridge.shutil, "which", return_value="git"), patch.object(
+            bridge, "_run", side_effect=subprocess.TimeoutExpired("git", 30)
+        ):
+            result = bridge.run_repo_tests(self.job)
+        self.assertIn("stage=git-init timeout", result)
+
+
 if __name__ == "__main__":
     unittest.main()
+

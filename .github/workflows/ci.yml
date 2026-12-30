@@ -22,3 +22,9 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: pytest -q
       - run: python -m bnsh.cli model list
+      - name: BNSH-PC-002A hosted Windows checkout/test smoke
+        if: github.event_name == 'push' && matrix.os == 'windows-latest' && matrix.python == '3.12'
+        timeout-minutes: 15
+        run: >-
+          python -c "import runpy; b=runpy.run_path('tools/pc_bridge.py'); result=b['run_repo_tests']({'operation':'test-repo','commit':b['TEST_COMMIT']}); print(result); assert result.startswith('PASS:')"
+
