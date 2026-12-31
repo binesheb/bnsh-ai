@@ -77,9 +77,10 @@ def main() -> None:
         if decision.strip() != "APPROVE":
             raise SystemExit("Cancelled; no command executed")
         try:
-            if diagnostic_argv(args.name) != argv:
-                raise SystemExit("Command changed; approval is no longer valid")
-            result = run_diagnostic(args.name, cwd=directory, approved=True)
+            result = run_diagnostic(
+                args.name, cwd=directory, approved=True,
+                expected_argv=argv, expected_cwd=directory,
+            )
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
         print(json.dumps(result, indent=2))

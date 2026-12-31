@@ -735,3 +735,8 @@ and its scheduled task via explicit one-time activation. The proof requires
 a matching result from the actual Windows PC; hosted CI alone is insufficient.
 No general remote execution, code publication, production deployment, or
 new infrastructure is permitted. See [PC bridge](pc-bridge.md).
+
+
+### BNSH-CLI-010 — bind reviewed diagnostic to actual invocation (2026-12-31)
+
+Existing BNSH-CLI-001 approval boundary and owner 18:09 IST direction for routine safe PRD work. Base `e9f69e6f0ddef53d8642dc4cfe76ec192e861ac0`. CLI previously compared the reviewed argv with a second resolution, then the runner resolved the executable a third time. Bind the reviewed fixed argv and canonical cwd to the runner's actual invocation check; fail closed before subprocess execution if either differs. Existing fixed read-only allowlist, local interactive approval, timeout, bounded output, environment restrictions and no-shell behavior unchanged. Mocked regression tests ensure mismatched argv and directory never invoke subprocess. No general commands, remote access, private queue, production host, deployment, release or signer authorization. Verify exact Windows/Ubuntu CI.

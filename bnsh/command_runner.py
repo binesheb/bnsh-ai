@@ -1,4 +1,4 @@
-"""Local diagnostic command definitions; no command execution."""
+"""Approved fixed local diagnostics with no arbitrary shell execution."""
 
 from __future__ import annotations
 
@@ -34,9 +34,15 @@ def diagnostic_argv(name: str) -> tuple[str, ...]:
 
 
 def run_diagnostic(
-    name: str, *, cwd: Path, approved: bool = False
+    name: str, *, cwd: Path, approved: bool = False,
+    expected_argv: tuple[str, ...] | None = None,
+    expected_cwd: Path | None = None,
 ) -> dict[str, str | int | bool | None]:
-    """Run a fixed diagnostic only after the local operator authorizes it."""
+    """Run a fixed diagnostic only after the local operator authorizes it.
+
+    A caller that previews a command must pass the reviewed argv and directory;
+    compare them with the actual resolved invocation immediately before execution.
+    """
     import subprocess
 
     if approved is not True:
@@ -45,6 +51,10 @@ def run_diagnostic(
     directory = cwd.resolve(strict=True)
     if not directory.is_dir():
         raise ValueError("Working directory must be a directory")
+    if expected_argv is not None and argv != expected_argv:
+        raise PermissionError("Command changed; approval is no longer valid")
+    if expected_cwd is not None and directory != expected_cwd:
+        raise PermissionError("Working directory changed; approval is no longer valid")
     env = {
         key: os.environ[key] for key in (
             "SystemRoot", "WINDIR", "TEMP", "TMP", "HOME", "USERPROFILE",

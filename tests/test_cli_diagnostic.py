@@ -61,6 +61,34 @@ class DiagnosticCLITests(unittest.TestCase):
                 )
             run.assert_not_called()
 
+    def test_cli_denies_changed_command_after_preview(self):
+        preview = (sys.executable, "-I", "--version")
+        changed = ("synthetic-different-executable", "--version")
+        with (
+            patch.object(command_runner, "diagnostic_argv", side_effect=[preview, changed]),
+            patch("subprocess.run") as execute,
+        ):
+            code, _, calls = self.invoke("APPROVE")
+            self.assertNotEqual(code, 0)
+            self.assertEqual(calls, 1)
+            execute.assert_not_called()
+
+    def test_runner_denies_changed_working_directory_before_execution(self):
+        from pathlib import Path
+
+        with (
+            tempfile.TemporaryDirectory() as reviewed,
+            tempfile.TemporaryDirectory() as actual,
+            patch("subprocess.run") as execute,
+        ):
+            with self.assertRaises(PermissionError):
+                command_runner.run_diagnostic(
+                    "python-version", cwd=Path(actual), approved=True,
+                    expected_argv=command_runner.diagnostic_argv("python-version"),
+                    expected_cwd=Path(reviewed).resolve(),
+                )
+            execute.assert_not_called()
+
     @unittest.skipUnless(sys.platform == "win32", "Windows PowerShell verification")
     def test_approved_powershell_executes_on_windows(self):
         from pathlib import Path
